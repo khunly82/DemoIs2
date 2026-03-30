@@ -1,0 +1,16 @@
+﻿@page "/contacts"
+
+<div class="ma-5">
+
+    <MudButton 
+        Class="mb-5" 
+        Variant="Variant.Outlined"
+        OnClick="OpenDialogHandler"
+    >Ajouter un nouveau contact</MudButton>
+
+    @foreach(var c in _contacts)
+    {
+        <ContatctRow @key="c.Id" Contact="c" /> 
+    }
+
+</div>

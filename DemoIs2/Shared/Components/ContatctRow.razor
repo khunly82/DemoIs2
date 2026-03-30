@@ -1,0 +1,36 @@
+﻿@using DemoIs2.Shared.Models
+
+<p @key="Contact.Id">
+    @Contact.LastName @Contact.FirstName
+    @if (Contact.Email != null)
+    {
+        <small>@Contact.Email</small>
+    }
+    <MudButton EndIcon="@Icons.Material.Filled.Edit" OnClick="EditHandler">Editer</MudButton>
+</p>
+
+@code {
+    [Inject]
+    public required IDialogService DialogService { get; set; }
+
+    [Parameter]
+    public required Contact Contact { get; set; }
+
+    public async Task EditHandler()
+    {
+        var dialog = await DialogService.ShowAsync<AddContact>("Editer", new DialogParameters<AddContact>
+        {
+            { d => d.PreviousValue, Contact } 
+        });
+
+        var result = ((await dialog.Result)?.Data as Contact);
+        if(result != null)
+        {
+            Contact.LastName = result.LastName;
+            Contact.FirstName = result.FirstName;
+            Contact.Email = result.Email;
+            Contact.Phone = result.Phone;
+            Contact.Type = result.Type;
+        }
+    }
+}

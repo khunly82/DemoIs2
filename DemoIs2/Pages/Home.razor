@@ -1,0 +1,11 @@
+﻿@page "/"
+
+<p>@MyInstance.GetValue()</p>
+
+<Hello Name="Khun" OnClick="ClickHandler" />
+<CascadingValue Value="42" Name="Test">
+    <Hello Name="Mike" OnClick="ClickHandler" />
+</CascadingValue>
+<CascadingValue Value="43" Name="Test">
+    <Hello Name="Thierry" OnClick="ClickHandler" />
+</CascadingValue>

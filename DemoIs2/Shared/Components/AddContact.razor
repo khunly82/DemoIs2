@@ -1,0 +1,92 @@
+﻿@using DemoIs2.Services
+@using DemoIs2.Shared.Models
+<div class="pa-5">
+    <EditForm Model="_contactForm" OnInvalidSubmit="OnInvalidHandler" OnValidSubmit="OnValidHandler">
+        <DataAnnotationsValidator />
+        <div class="mb-3">
+            <MudTextField Label="Nom" @bind-Value="_contactForm.LastName" For="() => _contactForm.LastName"></MudTextField>
+        </div>
+        <div class="mb-3">
+            <MudTextField Label="Prénom" @bind-Value="_contactForm.FirstName"
+             For="() => _contactForm.FirstName"></MudTextField>
+        </div>
+        <div class="mb-3">
+            <MudTextField Label="Email" @bind-Value="_contactForm.Email" InputType="InputType.Email"
+              For="() => _contactForm.Email"
+            ></MudTextField>
+        </div>
+        <div class="mb-3">
+            <MudTextField Label="Téléphone" @bind-Value="_contactForm.Phone" InputType="InputType.Telephone"
+              For="() => _contactForm.Phone"
+            ></MudTextField>
+        </div>
+        <div class="mb-3">
+            <MudSelect Label="Type" @bind-Value="_contactForm.Type" For="() => _contactForm.Type">
+                @foreach(var t in Enum.GetValues<Contact.ContactType>())
+                {
+                    <MudSelectItem Value="t">@t.ToString()</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <div class="mb-3">
+            @* <ValidationMessage For="() => _contactForm" /> *@
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled">Envoyer</MudButton>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    [Inject]
+    public required ISnackbar Snackbar { get; set; }
+
+    [CascadingParameter]
+    public required IMudDialogInstance Dialog { get; set; }
+
+    [Parameter]
+    public Contact? PreviousValue { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if(PreviousValue != null)
+        {
+            _contactForm = new Contact
+            {
+                Id = PreviousValue.Id,
+                LastName = PreviousValue.LastName,
+                FirstName = PreviousValue.FirstName,
+                Email = PreviousValue.Email,
+                Phone = PreviousValue.Phone,
+                Type = PreviousValue.Type,
+            };
+        }
+    }
+
+    private Contact _contactForm = new Contact
+    {
+        FirstName = "",
+        LastName = ""
+    };
+    [Inject]
+    public ContactService ContactService { get; set; }
+
+    private async Task OnValidHandler()
+    {
+        if(PreviousValue == null)
+        {
+            var c = await ContactService.AddAsync(_contactForm);
+            Snackbar.Add("Le contact a été ajouté", Severity.Success);
+            Dialog.Close(DialogResult.Ok(c));
+        }
+        else
+        {
+            var c = await ContactService.EditAsync(_contactForm);
+            Snackbar.Add("Le contact a été modifié", Severity.Success);
+            Dialog.Close(DialogResult.Ok(c));
+        }
+    }
+
+    private void OnInvalidHandler()
+    {
+        Snackbar.Add("Verifier vos données", Severity.Error);
+    }
+}
